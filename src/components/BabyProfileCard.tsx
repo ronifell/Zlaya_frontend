@@ -55,6 +55,9 @@ export function BabyProfileCard({ profile, onChange, ageBandLabel, pilotActive }
           icon={<BabyIcon size={14} />}
           onChange={(v) => onChange({ ...profile, babyName: v })}
         />
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
         <Field
           label="Idade (dias)"
           value={profile.ageDays?.toString() ?? ''}
@@ -70,7 +73,6 @@ export function BabyProfileCard({ profile, onChange, ageBandLabel, pilotActive }
           label="Data de nascimento"
           value={profile.birthDate || ''}
           placeholder="YYYY-MM-DD"
-          icon={<CalendarIcon size={14} />}
           onChange={(v) => onChange({ ...profile, birthDate: v })}
           type="date"
         />
@@ -102,9 +104,11 @@ function Field({
   type?: string;
   icon?: ReactNode;
 }) {
+  const isDate = type === 'date';
+
   return (
-    <label className="flex flex-col gap-1">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-zlaya-mute">
+    <label className="flex min-w-0 flex-col gap-1">
+      <span className="block min-h-[2.25rem] text-[10px] font-semibold uppercase leading-tight tracking-wider text-zlaya-mute">
         {label}
       </span>
       <span className="relative block">
@@ -118,9 +122,9 @@ function Field({
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className={`w-full rounded-lg border border-zlaya-border bg-zlaya-panel2/60 py-2 ${
+          className={`w-full min-w-0 rounded-lg border border-zlaya-border bg-zlaya-panel2/60 py-2 text-sm text-zlaya-text placeholder:text-zlaya-mute focus:border-zlaya-accent/60 focus:bg-zlaya-panel focus:outline-none focus:ring-4 focus:ring-zlaya-accent/15 ${
             icon ? 'pl-8 pr-2.5' : 'px-2.5'
-          } text-sm text-zlaya-text placeholder:text-zlaya-mute focus:border-zlaya-accent/60 focus:bg-zlaya-panel focus:outline-none focus:ring-4 focus:ring-zlaya-accent/15`}
+          } ${isDate ? '[&::-webkit-calendar-picker-indicator]:opacity-60' : ''}`}
         />
       </span>
     </label>

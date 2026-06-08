@@ -29,6 +29,9 @@ const config: Config = {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
+      screens: {
+        xs: '400px',
+      },
     },
   },
   plugins: [],

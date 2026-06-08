@@ -33,7 +33,7 @@ export function InspectorDrawer({
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="h-full w-full max-w-xl overflow-y-auto border-l border-zlaya-border bg-zlaya-panel p-5 shadow-soft"
+        className="h-full w-full max-w-full overflow-y-auto border-l border-zlaya-border bg-zlaya-panel p-4 shadow-soft sm:max-w-xl sm:p-5"
       >
         <header className="mb-4 flex items-start justify-between">
           <div>

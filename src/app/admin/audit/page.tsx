@@ -54,9 +54,9 @@ export default function AuditPage() {
   const stats = computeStats(rows);
 
   return (
-    <main className="min-h-screen bg-zlaya-bg p-6 text-zlaya-text">
+    <main className="min-h-screen bg-zlaya-bg p-4 text-zlaya-text sm:p-6">
       <div className="mx-auto max-w-6xl">
-        <header className="mb-6 flex items-center justify-between">
+        <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <Link
               href="/"
@@ -72,7 +72,7 @@ export default function AuditPage() {
           </div>
           <button
             onClick={reload}
-            className="rounded-md border border-zlaya-border px-3 py-1.5 text-xs uppercase tracking-wider text-zlaya-mute hover:text-zlaya-text"
+            className="self-start rounded-md border border-zlaya-border px-3 py-1.5 text-xs uppercase tracking-wider text-zlaya-mute hover:text-zlaya-text sm:self-auto"
           >
             atualizar
           </button>

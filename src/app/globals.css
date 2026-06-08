@@ -25,6 +25,8 @@ html, body {
   height: 100%;
   background-color: rgb(var(--zlaya-bg));
   color: rgb(var(--zlaya-text));
+  /* prevent bounce-scroll on iOS from revealing white background */
+  overscroll-behavior: none;
 }
 
 body {
