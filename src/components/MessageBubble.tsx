@@ -25,8 +25,8 @@ export function MessageBubble({
 }) {
   if (message.role === 'user') {
     return (
-      <div className="flex justify-end fade-in">
-        <div className="max-w-[80%] rounded-2xl rounded-br-md bg-zlaya-accent px-4 py-2.5 text-sm text-white shadow-soft">
+      <div className="flex min-w-0 w-full justify-end fade-in">
+        <div className="max-w-[80%] break-words rounded-2xl rounded-br-md bg-zlaya-accent px-4 py-2.5 text-sm text-white shadow-soft">
           {message.content}
         </div>
       </div>
@@ -39,12 +39,12 @@ export function MessageBubble({
   const allLessons = dedupeLessons([...(lessons || []), ...(metaLessons || [])]);
 
   return (
-    <div className="flex justify-start gap-2 fade-in">
+    <div className="flex min-w-0 w-full justify-start gap-2 fade-in">
       <div className="mt-1 hidden shrink-0 sm:block">
         <ZlayaMascot size={32} />
       </div>
-      <div className="w-full max-w-[88%] rounded-2xl rounded-bl-md border border-zlaya-border bg-zlaya-panel p-3 shadow-soft">
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+      <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl rounded-bl-md border border-zlaya-border bg-zlaya-panel p-3 shadow-soft sm:max-w-[88%]">
+        <div className="mb-2 flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-bold uppercase tracking-wider text-zlaya-accent">Zlaya</span>
           {!message.pending && r && <RouteBadge route={r.route} kind={r.response.kind} />}
           {!message.pending && r?.intent && (
@@ -75,14 +75,14 @@ export function MessageBubble({
               pensando…
             </div>
           ) : (
-            <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-zlaya-text">
+            <div className="break-words whitespace-pre-wrap text-[14.5px] leading-relaxed text-zlaya-text">
               {message.content}
             </div>
           )}
         </div>
 
         {!message.pending && allLessons.length > 0 && (
-          <div className="mt-3 grid gap-1.5">
+          <div className="mt-3 grid min-w-0 gap-1.5">
             {allLessons.map((l) => (
               <LessonCard key={l.id} lesson={l} />
             ))}
@@ -94,7 +94,7 @@ export function MessageBubble({
             <summary className="cursor-pointer font-medium">
               Rascunho bloqueado pelo guard pós-geração
             </summary>
-            <pre className="mt-2 whitespace-pre-wrap text-[11.5px] leading-relaxed">{r.response.draftBlocked}</pre>
+            <pre className="mt-2 max-w-full break-words whitespace-pre-wrap text-[11.5px] leading-relaxed">{r.response.draftBlocked}</pre>
           </details>
         )}
 

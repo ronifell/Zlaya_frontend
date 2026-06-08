@@ -306,11 +306,11 @@ export default function ChatPage() {
           <DreamScene className="pointer-events-none absolute bottom-20 right-6 z-0 hidden h-[180px] w-[300px] opacity-90 lg:block" />
 
           {/* Conversation scroller */}
-          <div ref={scrollerRef} className="relative z-[1] flex-1 overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
+          <div ref={scrollerRef} className="relative z-[1] flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
             {isEmpty ? (
               <EmptyState />
             ) : (
-              <div className="mx-auto flex max-w-3xl flex-col gap-3">
+              <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3">
                 {messages.map((m) => (
                   <MessageBubble key={m.id} message={m} onInspect={setInspect} />
                 ))}
