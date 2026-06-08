@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { LockIcon, SendIcon } from './Icon';
 
 type Props = {
   disabled?: boolean;
@@ -20,7 +21,7 @@ export function ChatComposer({ onSend, disabled }: Props) {
   }
 
   return (
-    <div className="rounded-xl border border-zlaya-border bg-zlaya-panel p-2 shadow-soft">
+    <div className="rounded-2xl border border-zlaya-border bg-zlaya-panel px-3 py-2.5 shadow-soft transition focus-within:border-zlaya-accent/50 focus-within:ring-4 focus-within:ring-zlaya-accent/15">
       <textarea
         ref={ref}
         rows={2}
@@ -34,17 +35,19 @@ export function ChatComposer({ onSend, disabled }: Props) {
           }
         }}
         placeholder="Descreva o que está acontecendo com o bebê… (Enter envia · Shift+Enter quebra linha)"
-        className="block w-full resize-none rounded-md bg-transparent px-2 py-1.5 text-sm text-zlaya-text placeholder:text-zlaya-mute focus:outline-none"
+        className="block w-full resize-none rounded-md bg-transparent px-1 py-1 text-sm text-zlaya-text placeholder:text-zlaya-mute focus:outline-none"
       />
-      <div className="flex items-center justify-between px-1 pb-1">
-        <span className="text-[11px] text-zlaya-mute">
-          A Zlaya responde com base estrita no Método Eliana Dias (faixa RN ativa).
+      <div className="flex items-end justify-between gap-3 pt-1">
+        <span className="flex items-center gap-1.5 text-[11px] text-zlaya-mute">
+          <LockIcon size={12} className="text-zlaya-mute" />
+          A Zlaya responde com base restrita no Método Eliana Dias · Faixa: RN (0–28 dias)
         </span>
         <button
           onClick={submit}
           disabled={disabled || !text.trim()}
-          className="rounded-md bg-zlaya-accent px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-zlaya-bg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-zlaya-accent px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow-soft transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
         >
+          <SendIcon size={13} />
           Enviar
         </button>
       </div>

@@ -51,7 +51,7 @@ export function RouteBadge({ route, kind }: Props) {
   return (
     <span
       title={meta.description}
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium tracking-wide uppercase ${meta.classes}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${meta.classes}`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
       {meta.label}

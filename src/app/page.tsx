@@ -8,15 +8,26 @@ import { BabyProfileCard } from '@/components/BabyProfileCard';
 import { MessageBubble, type Message } from '@/components/MessageBubble';
 import { ChatComposer } from '@/components/ChatComposer';
 import { InspectorDrawer } from '@/components/InspectorDrawer';
+import { DreamScene } from '@/components/DreamScene';
+import { ZlayaLogo } from '@/components/ZlayaLogo';
+import {
+  ChatIcon,
+  ChevronRightIcon,
+  HelpIcon,
+  LightbulbIcon,
+  LogoutIcon,
+  MenuIcon,
+  UserIcon,
+} from '@/components/Icon';
 
 const PILOT_NAMESPACE = 'RN';
 const STORAGE_KEY = 'zlaya:profile:v1';
 
 const SUGGESTIONS = [
   'Meu bebê de 17 dias só dorme mamando e acorda quando coloco no berço.',
-  'Meu RN de 10 dias chora muito à noite, parece cólica.',
-  'Como saber se meu bebê está mamando direito?',
-  'Meu bebê acorda em 5 minutos quando deito no berço.',
+  'Meu RN só tira sonecas muito curtas durante o dia.',
+  'Como saber se meu bebê está mamando o suficiente?',
+  'Meu bebê acorda em 5 minutos quando coloco no berço.',
 ];
 
 export default function ChatPage() {
@@ -52,7 +63,6 @@ export default function ChatPage() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch { /* noop */ }
   }, [profile]);
 
-  // Compute current band purely client-side for the badge.
   useEffect(() => {
     const days = profile.ageDays;
     if (typeof days !== 'number' || !Number.isFinite(days) || days < 0) {
@@ -121,111 +131,204 @@ export default function ChatPage() {
   }
 
   const pilotActive = resolvedBand?.id === PILOT_NAMESPACE;
+  const isEmpty = messages.length === 0;
 
   return (
     <>
-    <main className="grid h-screen w-screen grid-cols-[320px_1fr] bg-zlaya-bg text-zlaya-text">
-      {/* Left rail */}
-      <aside className="flex h-full flex-col gap-4 border-r border-zlaya-border bg-zlaya-bg/60 p-4">
-        <header className="flex items-center justify-between">
-          <div>
-            <div className="text-sm font-semibold text-zlaya-text">Zlaya</div>
-            <div className="text-[11px] uppercase tracking-wider text-zlaya-mute">
-              Pilot RN · 0–28 dias
-            </div>
-          </div>
-          <Link
-            href="/admin/audit"
-            className="rounded-md border border-zlaya-border px-2 py-1 text-[11px] uppercase tracking-wider text-zlaya-mute transition hover:text-zlaya-text"
-          >
-            Audit
-          </Link>
-        </header>
-
-        <BabyProfileCard
-          profile={profile}
-          onChange={setProfile}
-          ageBandLabel={resolvedBand?.label || null}
-          pilotActive={pilotActive}
-        />
-
-        <section className="rounded-xl border border-zlaya-border bg-zlaya-panel p-4 shadow-soft">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zlaya-mute">
-            Cenários sugeridos
-          </h2>
-          <div className="grid gap-1.5">
-            {SUGGESTIONS.map((s) => (
-              <button
-                key={s}
-                onClick={() => handleSend(s)}
-                disabled={pending}
-                className="rounded-md border border-zlaya-border bg-zlaya-panel2/50 px-2.5 py-2 text-left text-[12.5px] leading-snug text-zlaya-text transition hover:border-zlaya-accent/40 hover:bg-zlaya-panel2 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-auto rounded-xl border border-zlaya-border bg-zlaya-panel p-3 text-[11px] text-zlaya-mute">
-          <div className="flex items-center justify-between">
-            <span>Backend</span>
-            <span className={info ? 'text-zlaya-ok' : 'text-zlaya-danger'}>
-              {info ? 'conectado' : 'offline'}
-            </span>
-          </div>
-          {info && (
-            <>
-              <div className="flex items-center justify-between">
-                <span>LLM</span>
-                <span className="text-zlaya-text">{info.llm}</span>
+      <main className="grid h-screen w-screen grid-cols-[300px_1fr] bg-zlaya-gradient text-zlaya-text">
+        {/* ---------------- Left rail ---------------- */}
+        <aside className="flex h-full flex-col gap-4 border-r border-zlaya-border bg-zlaya-panel/70 p-4 backdrop-blur">
+          {/* Brand header */}
+          <header className="flex items-center rounded-2xl border border-zlaya-border bg-zlaya-panel p-3 shadow-soft">
+            <div className="flex items-center gap-3">
+              <ZlayaLogo size={42} priority />
+              <div className="leading-tight">
+                <div className="text-base font-bold text-zlaya-text">Zlaya</div>
+                <div className="text-[10px] font-medium uppercase tracking-wider text-zlaya-mute">
+                  Filo · RN · 0 a 28 dias
+                </div>
               </div>
-              <div className="flex items-center justify-between">
-                <span>Chunks indexados</span>
-                <span className="text-zlaya-text">{info.itemCount}</span>
-              </div>
-            </>
-          )}
-        </section>
-      </aside>
-
-      {/* Conversation column */}
-      <section className="flex h-full flex-col">
-        <header className="flex items-center justify-between border-b border-zlaya-border bg-zlaya-bg/80 px-6 py-3 backdrop-blur">
-          <div>
-            <h1 className="text-sm font-semibold">Conversa com a Zlaya</h1>
-            <p className="text-[11px] text-zlaya-mute">
-              RAG controlado · 7 caminhos de decisão · auditoria por turno
-            </p>
-          </div>
-        </header>
-
-        <div ref={scrollerRef} className="flex-1 overflow-y-auto px-6 py-6">
-          {messages.length === 0 ? (
-            <div className="mx-auto max-w-2xl rounded-xl border border-dashed border-zlaya-border bg-zlaya-panel/40 p-6 text-center text-sm text-zlaya-mute">
-              Comece descrevendo, com as palavras da mãe, o que está acontecendo com o bebê.
-              A Zlaya identifica a faixa etária pelo perfil, classifica a intenção,
-              busca apenas conteúdos autorizados da faixa ativa e decide entre 7 caminhos
-              operacionais (responder, perguntar, encaminhar para aula, fallback, avaliação profissional, bloqueio ou suporte humano).
             </div>
-          ) : (
-            <div className="mx-auto flex max-w-3xl flex-col gap-3">
-              {messages.map((m) => (
-                <MessageBubble key={m.id} message={m} onInspect={setInspect} />
+          </header>
+
+          {/* Profile */}
+          <BabyProfileCard
+            profile={profile}
+            onChange={setProfile}
+            ageBandLabel={resolvedBand?.label || null}
+            pilotActive={pilotActive}
+          />
+
+          {/* Suggestions */}
+          <section className="rounded-2xl border border-zlaya-border bg-zlaya-panel p-4 shadow-soft">
+            <h2 className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-zlaya-mute">
+              <span className="grid h-5 w-5 place-items-center rounded-md bg-zlaya-accent/10 text-zlaya-accent">
+                <LightbulbIcon size={12} />
+              </span>
+              Cenários sugeridos
+            </h2>
+            <div className="grid gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => handleSend(s)}
+                  disabled={pending}
+                  className="group flex items-start justify-between gap-2 rounded-xl border border-zlaya-border bg-zlaya-panel2/60 px-3 py-2.5 text-left text-[12.5px] leading-snug text-zlaya-text transition hover:border-zlaya-accent/40 hover:bg-zlaya-panel hover:shadow-soft disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <span className="flex-1">{s}</span>
+                  <ChevronRightIcon
+                    size={14}
+                    className="mt-0.5 shrink-0 text-zlaya-mute transition group-hover:translate-x-0.5 group-hover:text-zlaya-accent"
+                  />
+                </button>
               ))}
             </div>
-          )}
-        </div>
+          </section>
 
-        <div className="border-t border-zlaya-border bg-zlaya-bg/80 px-6 py-4 backdrop-blur">
-          <div className="mx-auto max-w-3xl">
-            <ChatComposer onSend={handleSend} disabled={pending} />
+          {/* User / session card */}
+          <section className="mt-auto rounded-2xl border border-zlaya-border bg-zlaya-panel p-3 shadow-soft">
+            <div className="flex items-center gap-3">
+              <div className="grid h-9 w-9 place-items-center rounded-full bg-zlaya-panel2 text-zlaya-mute">
+                <UserIcon size={16} />
+              </div>
+              <div className="min-w-0 flex-1 leading-tight">
+                <div className="truncate text-sm font-semibold text-zlaya-text">Usuária</div>
+                <div className="truncate text-[11px] text-zlaya-mute">Plano Essencial</div>
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                <span
+                  className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    info
+                      ? 'bg-zlaya-ok/10 text-zlaya-ok'
+                      : 'bg-zlaya-danger/10 text-zlaya-danger'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      info ? 'bg-zlaya-ok' : 'bg-zlaya-danger'
+                    }`}
+                  />
+                  {info ? 'Conectada' : 'Offline'}
+                </span>
+                <Link
+                  href="/admin/audit"
+                  className="flex items-center gap-1 text-[11px] font-medium text-zlaya-mute hover:text-zlaya-accent"
+                >
+                  Sair
+                  <LogoutIcon size={12} />
+                </Link>
+              </div>
+            </div>
+            {info && (
+              <div className="mt-2 grid grid-cols-2 gap-1 border-t border-zlaya-border pt-2 text-[10px] text-zlaya-mute">
+                <div className="flex items-center justify-between">
+                  <span>LLM</span>
+                  <span className="text-zlaya-text">{info.llm}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Chunks</span>
+                  <span className="text-zlaya-text">{info.itemCount}</span>
+                </div>
+              </div>
+            )}
+          </section>
+        </aside>
+
+        {/* ---------------- Conversation column ---------------- */}
+        <section className="relative flex h-full flex-col overflow-hidden bg-zlaya-bg">
+          {/* Top bar */}
+          <header className="z-10 flex items-center justify-between border-b border-zlaya-border bg-zlaya-panel/80 px-6 py-3 backdrop-blur">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                aria-label="Menu"
+                className="grid h-9 w-9 place-items-center rounded-lg border border-zlaya-border bg-zlaya-panel text-zlaya-mute transition hover:text-zlaya-text"
+              >
+                <MenuIcon size={16} />
+              </button>
+              <span className="grid h-9 w-9 place-items-center rounded-lg bg-zlaya-accent text-white shadow-soft">
+                <ChatIcon size={16} />
+              </span>
+              <div className="leading-tight">
+                <h1 className="text-sm font-semibold text-zlaya-text">Conversa com a Zlaya</h1>
+                <p className="text-[11px] text-zlaya-mute">
+                  Sua consultora · Caminho do sono do seu bebê com carinho
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/admin/audit"
+              className="flex items-center gap-1.5 rounded-full border border-zlaya-border bg-zlaya-panel px-3 py-1.5 text-[12px] font-medium text-zlaya-mute transition hover:border-zlaya-accent/40 hover:text-zlaya-accent"
+            >
+              <HelpIcon size={14} />
+              Ajuda
+            </Link>
+          </header>
+
+          {/* Decorative scenery anchored to the chat panel */}
+          <DreamScene className="pointer-events-none absolute bottom-20 right-6 z-0 hidden h-[180px] w-[300px] opacity-90 md:block" />
+
+          {/* Conversation scroller */}
+          <div ref={scrollerRef} className="relative z-[1] flex-1 overflow-y-auto px-6 py-8">
+            {isEmpty ? (
+              <EmptyState />
+            ) : (
+              <div className="mx-auto flex max-w-3xl flex-col gap-3">
+                {messages.map((m) => (
+                  <MessageBubble key={m.id} message={m} onInspect={setInspect} />
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      </section>
-    </main>
 
-    <InspectorDrawer result={inspect} onClose={() => setInspect(null)} />
+          {/* Composer */}
+          <div className="relative z-10 border-t border-zlaya-border bg-zlaya-panel/80 px-6 py-4 backdrop-blur">
+            <div className="mx-auto max-w-3xl">
+              <ChatComposer onSend={handleSend} disabled={pending} />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <InspectorDrawer result={inspect} onClose={() => setInspect(null)} />
     </>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="mx-auto flex h-full max-w-2xl items-center">
+      <div className="relative w-full rounded-3xl border border-zlaya-border bg-zlaya-panel/85 p-8 text-center shadow-soft backdrop-blur">
+        <div className="absolute -left-2 top-6 text-zlaya-accent2/60">
+          <Spark />
+        </div>
+        <div className="absolute right-4 top-3 text-zlaya-accent/60">
+          <Spark size={10} />
+        </div>
+        <div className="absolute right-10 top-14 text-zlaya-accent2/60">
+          <Spark size={8} />
+        </div>
+
+        <div className="mx-auto mb-4 grid h-20 w-20 place-items-center">
+          <ZlayaLogo size={80} priority />
+        </div>
+        <h2 className="text-lg font-bold text-zlaya-accent">
+          Como posso ajudar você e seu bebê hoje?
+        </h2>
+        <p className="mx-auto mt-2 max-w-xl text-[13.5px] leading-relaxed text-zlaya-mute">
+          Converse com a Zlaya sobre sono, rotina, sinais e desenvolvimento do seu bebê.
+          A Zlaya usa o Método Eliana Dias e responde com base em conhecimento autorizado,
+          respeitando a faixa etária e o caminho personalizado do seu bebê.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Spark({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2l1.6 6.4L20 10l-6.4 1.6L12 18l-1.6-6.4L4 10l6.4-1.6z" />
+    </svg>
   );
 }

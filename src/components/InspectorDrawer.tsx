@@ -30,7 +30,7 @@ export function InspectorDrawer({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex" onClick={onClose} role="presentation">
-      <div className="flex-1 bg-black/50 backdrop-blur-sm" />
+      <div className="flex-1 bg-black/40 backdrop-blur-sm" />
       <aside
         onClick={(e) => e.stopPropagation()}
         className="h-full w-full max-w-xl overflow-y-auto border-l border-zlaya-border bg-zlaya-panel p-5 shadow-soft"

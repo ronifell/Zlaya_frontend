@@ -3,13 +3,28 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+
+  --zlaya-bg: 247 243 254;
+  --zlaya-panel: 255 255 255;
+  --zlaya-panel2: 244 238 251;
+  --zlaya-border: 233 223 245;
+  --zlaya-text: 42 31 61;
+  --zlaya-mute: 123 115 147;
+  --zlaya-accent: 124 92 255;
+  --zlaya-accent2: 167 139 250;
+  --zlaya-warn: 245 158 11;
+  --zlaya-danger: 239 68 68;
+  --zlaya-ok: 16 185 129;
+
+  --zlaya-shadow-soft: 0 1px 2px rgba(76, 47, 132, 0.04), 0 12px 28px rgba(76, 47, 132, 0.08);
+  --zlaya-shadow-ring: 0 0 0 4px rgba(124, 92, 255, 0.12);
 }
 
 html, body {
   height: 100%;
-  background-color: #0E1116;
-  color: #E6E8EE;
+  background-color: rgb(var(--zlaya-bg));
+  color: rgb(var(--zlaya-text));
 }
 
 body {
@@ -17,17 +32,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle scrollbar */
+.bg-zlaya-gradient {
+  background:
+    radial-gradient(1200px 600px at 90% 110%, rgba(167, 139, 250, 0.18) 0%, rgba(247, 243, 254, 0) 60%),
+    radial-gradient(900px 500px at 10% -10%, rgba(124, 92, 255, 0.10) 0%, rgba(247, 243, 254, 0) 55%),
+    linear-gradient(180deg, rgb(var(--zlaya-bg)) 0%, rgb(var(--zlaya-panel2)) 100%);
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #262C3A;
+  background: #E1D4F2;
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2f3647;
+  background: #CFBCEA;
 }
 
 .fade-in {
@@ -36,4 +57,12 @@ body {
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(2px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+.float-slow {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
 }

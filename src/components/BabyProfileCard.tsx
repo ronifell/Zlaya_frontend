@@ -1,6 +1,14 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { BabyProfile } from '@/lib/api';
+import {
+  BabyIcon,
+  CalendarIcon,
+  ChatIcon,
+  InfoIcon,
+  UserIcon,
+} from './Icon';
 
 type Props = {
   profile: BabyProfile;
@@ -11,17 +19,20 @@ type Props = {
 
 export function BabyProfileCard({ profile, onChange, ageBandLabel, pilotActive }: Props) {
   return (
-    <section className="rounded-xl border border-zlaya-border bg-zlaya-panel p-4 shadow-soft">
+    <section className="rounded-2xl border border-zlaya-border bg-zlaya-panel p-4 shadow-soft">
       <header className="mb-3 flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-zlaya-mute">
+        <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-zlaya-mute">
+          <span className="grid h-5 w-5 place-items-center rounded-md bg-zlaya-accent/10 text-zlaya-accent">
+            <ChatIcon size={12} />
+          </span>
           Perfil do bebê
         </h2>
         {ageBandLabel && (
           <span
-            className={`rounded-md border px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide ${
+            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
               pilotActive
-                ? 'border-zlaya-ok/30 bg-zlaya-ok/10 text-zlaya-ok'
-                : 'border-zlaya-warn/30 bg-zlaya-warn/10 text-zlaya-warn'
+                ? 'bg-zlaya-ok/10 text-zlaya-ok'
+                : 'bg-zlaya-warn/10 text-zlaya-warn'
             }`}
           >
             {ageBandLabel}
@@ -34,18 +45,21 @@ export function BabyProfileCard({ profile, onChange, ageBandLabel, pilotActive }
           label="Nome da mãe"
           value={profile.motherName || ''}
           placeholder="Ana"
+          icon={<UserIcon size={14} />}
           onChange={(v) => onChange({ ...profile, motherName: v })}
         />
         <Field
           label="Nome do bebê"
           value={profile.babyName || ''}
           placeholder="Lara"
+          icon={<BabyIcon size={14} />}
           onChange={(v) => onChange({ ...profile, babyName: v })}
         />
         <Field
           label="Idade (dias)"
           value={profile.ageDays?.toString() ?? ''}
           placeholder="17"
+          icon={<CalendarIcon size={14} />}
           onChange={(v) => {
             const n = parseInt(v, 10);
             onChange({ ...profile, ageDays: Number.isFinite(n) ? n : undefined });
@@ -56,14 +70,18 @@ export function BabyProfileCard({ profile, onChange, ageBandLabel, pilotActive }
           label="Data de nascimento"
           value={profile.birthDate || ''}
           placeholder="YYYY-MM-DD"
+          icon={<CalendarIcon size={14} />}
           onChange={(v) => onChange({ ...profile, birthDate: v })}
           type="date"
         />
       </div>
 
-      <p className="mt-3 text-[11px] leading-relaxed text-zlaya-mute">
-        A faixa etária é calculada pelo backend a partir da idade exata.
-        O piloto atual está limitado à faixa <span className="text-zlaya-text">RN (0–28 dias)</span>.
+      <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-zlaya-mute">
+        <InfoIcon size={13} className="mt-0.5 shrink-0 text-zlaya-mute" />
+        <span>
+          As informações do perfil ajudam a Zlaya a oferecer respostas personalizadas e
+          dentro da faixa etária do seu bebê.
+        </span>
       </p>
     </section>
   );
@@ -75,23 +93,36 @@ function Field({
   onChange,
   placeholder,
   type = 'text',
+  icon,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   type?: string;
+  icon?: ReactNode;
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[11px] uppercase tracking-wider text-zlaya-mute">{label}</span>
-      <input
-        type={type}
-        value={value}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-zlaya-border bg-zlaya-bg px-2.5 py-2 text-sm text-zlaya-text placeholder:text-zlaya-mute focus:border-zlaya-accent focus:outline-none focus:ring-1 focus:ring-zlaya-accent"
-      />
+      <span className="text-[10px] font-semibold uppercase tracking-wider text-zlaya-mute">
+        {label}
+      </span>
+      <span className="relative block">
+        {icon && (
+          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-zlaya-mute">
+            {icon}
+          </span>
+        )}
+        <input
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          className={`w-full rounded-lg border border-zlaya-border bg-zlaya-panel2/60 py-2 ${
+            icon ? 'pl-8 pr-2.5' : 'px-2.5'
+          } text-sm text-zlaya-text placeholder:text-zlaya-mute focus:border-zlaya-accent/60 focus:bg-zlaya-panel focus:outline-none focus:ring-4 focus:ring-zlaya-accent/15`}
+        />
+      </span>
     </label>
   );
 }

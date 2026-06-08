@@ -3,6 +3,7 @@
 import { ChatResult } from '@/lib/api';
 import { LessonCard } from './LessonCard';
 import { RouteBadge } from './RouteBadge';
+import { ZlayaMascot } from './Icon';
 
 type UserMessage = { role: 'user'; content: string; id: string };
 type AssistantMessage = {
@@ -25,7 +26,7 @@ export function MessageBubble({
   if (message.role === 'user') {
     return (
       <div className="flex justify-end fade-in">
-        <div className="max-w-[80%] rounded-2xl rounded-br-md bg-zlaya-accent/15 px-4 py-2.5 text-sm text-zlaya-text">
+        <div className="max-w-[80%] rounded-2xl rounded-br-md bg-zlaya-accent px-4 py-2.5 text-sm text-white shadow-soft">
           {message.content}
         </div>
       </div>
@@ -38,23 +39,26 @@ export function MessageBubble({
   const allLessons = dedupeLessons([...(lessons || []), ...(metaLessons || [])]);
 
   return (
-    <div className="flex justify-start fade-in">
+    <div className="flex justify-start gap-2 fade-in">
+      <div className="mt-1 hidden shrink-0 sm:block">
+        <ZlayaMascot size={32} />
+      </div>
       <div className="w-full max-w-[88%] rounded-2xl rounded-bl-md border border-zlaya-border bg-zlaya-panel p-3 shadow-soft">
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-zlaya-mute">Zlaya</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zlaya-accent">Zlaya</span>
           {!message.pending && r && <RouteBadge route={r.route} kind={r.response.kind} />}
           {!message.pending && r?.intent && (
-            <span className="rounded-md border border-zlaya-border bg-zlaya-panel2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
+            <span className="rounded-full border border-zlaya-border bg-zlaya-panel2/60 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
               intent: {r.intent.intent} · {(r.intent.confidence * 100).toFixed(0)}%
             </span>
           )}
           {!message.pending && r?.retrieval && (
-            <span className="rounded-md border border-zlaya-border bg-zlaya-panel2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
+            <span className="rounded-full border border-zlaya-border bg-zlaya-panel2/60 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
               RAG: {(r.retrieval.confidence * 100).toFixed(0)}% · sim {(r.retrieval.topSimilarity * 100).toFixed(0)}%
             </span>
           )}
           {!message.pending && r?.ageBand && (
-            <span className="rounded-md border border-zlaya-border bg-zlaya-panel2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
+            <span className="rounded-full border border-zlaya-border bg-zlaya-panel2/60 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
               {r.ageBand.label}
             </span>
           )}
@@ -64,9 +68,9 @@ export function MessageBubble({
           {message.pending ? (
             <div className="flex items-center gap-2 py-1 text-sm text-zlaya-mute">
               <span className="inline-flex gap-1">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute" />
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute [animation-delay:120ms]" />
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute [animation-delay:240ms]" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-accent/60" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-accent/60 [animation-delay:120ms]" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-accent/60 [animation-delay:240ms]" />
               </span>
               pensando…
             </div>
@@ -86,7 +90,7 @@ export function MessageBubble({
         )}
 
         {!message.pending && r?.response.draftBlocked && (
-          <details className="mt-3 rounded-md border border-zlaya-danger/30 bg-zlaya-danger/5 px-3 py-2 text-xs text-zlaya-danger/90">
+          <details className="mt-3 rounded-lg border border-zlaya-danger/30 bg-zlaya-danger/5 px-3 py-2 text-xs text-zlaya-danger/90">
             <summary className="cursor-pointer font-medium">
               Rascunho bloqueado pelo guard pós-geração
             </summary>
@@ -97,7 +101,7 @@ export function MessageBubble({
         {!message.pending && r && onInspect && (
           <button
             onClick={() => onInspect(r)}
-            className="mt-3 text-[11px] uppercase tracking-wider text-zlaya-mute transition hover:text-zlaya-text"
+            className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-zlaya-mute transition hover:text-zlaya-accent"
           >
             Ver detalhes da decisão →
           </button>
