@@ -1,0 +1,106 @@
+'use client';
+
+import { ChatResult } from '@/lib/api';
+import { LessonCard } from './LessonCard';
+import { RouteBadge } from './RouteBadge';
+
+type UserMessage = { role: 'user'; content: string; id: string };
+type AssistantMessage = {
+  role: 'assistant';
+  content: string;
+  id: string;
+  result?: ChatResult;
+  pending?: boolean;
+};
+
+export type Message = UserMessage | AssistantMessage;
+
+export function MessageBubble({
+  message,
+  onInspect,
+}: {
+  message: Message;
+  onInspect?: (result: ChatResult) => void;
+}) {
+  if (message.role === 'user') {
+    return (
+      <div className="flex justify-end fade-in">
+        <div className="max-w-[80%] rounded-2xl rounded-br-md bg-zlaya-accent/15 px-4 py-2.5 text-sm text-zlaya-text">
+          {message.content}
+        </div>
+      </div>
+    );
+  }
+
+  const r = message.result;
+  const lessons = (r?.response.suggestedLessons || []) as { id: string; title: string; appPath: string; track: string }[];
+  const metaLessons = (r?.response.meta as any)?.lessons as { id: string; title: string; appPath: string; track: string }[] | undefined;
+  const allLessons = [...(lessons || []), ...(metaLessons || [])];
+
+  return (
+    <div className="flex justify-start fade-in">
+      <div className="w-full max-w-[88%] rounded-2xl rounded-bl-md border border-zlaya-border bg-zlaya-panel p-3 shadow-soft">
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zlaya-mute">Zlaya</span>
+          {r && <RouteBadge route={r.route} kind={r.response.kind} />}
+          {r?.intent && (
+            <span className="rounded-md border border-zlaya-border bg-zlaya-panel2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
+              intent: {r.intent.intent} · {(r.intent.confidence * 100).toFixed(0)}%
+            </span>
+          )}
+          {r?.retrieval && (
+            <span className="rounded-md border border-zlaya-border bg-zlaya-panel2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
+              RAG: {(r.retrieval.confidence * 100).toFixed(0)}% · sim {(r.retrieval.topSimilarity * 100).toFixed(0)}%
+            </span>
+          )}
+          {r?.ageBand && (
+            <span className="rounded-md border border-zlaya-border bg-zlaya-panel2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
+              {r.ageBand.label}
+            </span>
+          )}
+        </div>
+
+        {message.pending ? (
+          <div className="flex items-center gap-2 py-1 text-sm text-zlaya-mute">
+            <span className="inline-flex gap-1">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute [animation-delay:120ms]" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute [animation-delay:240ms]" />
+            </span>
+            pensando…
+          </div>
+        ) : (
+          <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-zlaya-text">
+            {message.content}
+          </div>
+        )}
+
+        {allLessons.length > 0 && (
+          <div className="mt-3 grid gap-1.5">
+            {allLessons.map((l) => (
+              <LessonCard key={l.id} lesson={l} />
+            ))}
+          </div>
+        )}
+
+        {r?.response.draftBlocked && (
+          <details className="mt-3 rounded-md border border-zlaya-danger/30 bg-zlaya-danger/5 px-3 py-2 text-xs text-zlaya-danger/90">
+            <summary className="cursor-pointer font-medium">
+              Rascunho bloqueado pelo guard pós-geração
+            </summary>
+            <pre className="mt-2 whitespace-pre-wrap text-[11.5px] leading-relaxed">{r.response.draftBlocked}</pre>
+          </details>
+        )}
+
+        {r && onInspect && (
+          <button
+            onClick={() => onInspect(r)}
+            className="mt-3 text-[11px] uppercase tracking-wider text-zlaya-mute transition hover:text-zlaya-text"
+          >
+            Ver detalhes da decisão →
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
