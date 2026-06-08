@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { v4 as uuid } from 'uuid';
 import { api, BabyProfile, ChatResult } from '@/lib/api';
 import { BabyProfileCard } from '@/components/BabyProfileCard';
@@ -32,7 +32,7 @@ export default function ChatPage() {
   const [resolvedBand, setResolvedBand] = useState<{ id: string; label: string } | null>(null);
 
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const conversationId = useMemo(() => uuid(), []);
+  const [conversationId] = useState(() => uuid());
 
   useEffect(() => {
     try {
@@ -70,7 +70,11 @@ export default function ChatPage() {
 
   useEffect(() => {
     const el = scrollerRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    const frame = requestAnimationFrame(() => {
+      el.scrollTop = el.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
   }, [messages, pending]);
 
   async function handleSend(text: string) {
@@ -119,6 +123,7 @@ export default function ChatPage() {
   const pilotActive = resolvedBand?.id === PILOT_NAMESPACE;
 
   return (
+    <>
     <main className="grid h-screen w-screen grid-cols-[320px_1fr] bg-zlaya-bg text-zlaya-text">
       {/* Left rail */}
       <aside className="flex h-full flex-col gap-4 border-r border-zlaya-border bg-zlaya-bg/60 p-4">
@@ -218,8 +223,9 @@ export default function ChatPage() {
           </div>
         </div>
       </section>
-
-      <InspectorDrawer result={inspect} onClose={() => setInspect(null)} />
     </main>
+
+    <InspectorDrawer result={inspect} onClose={() => setInspect(null)} />
+    </>
   );
 }

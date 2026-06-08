@@ -35,47 +35,49 @@ export function MessageBubble({
   const r = message.result;
   const lessons = (r?.response.suggestedLessons || []) as { id: string; title: string; appPath: string; track: string }[];
   const metaLessons = (r?.response.meta as any)?.lessons as { id: string; title: string; appPath: string; track: string }[] | undefined;
-  const allLessons = [...(lessons || []), ...(metaLessons || [])];
+  const allLessons = dedupeLessons([...(lessons || []), ...(metaLessons || [])]);
 
   return (
     <div className="flex justify-start fade-in">
       <div className="w-full max-w-[88%] rounded-2xl rounded-bl-md border border-zlaya-border bg-zlaya-panel p-3 shadow-soft">
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-zlaya-mute">Zlaya</span>
-          {r && <RouteBadge route={r.route} kind={r.response.kind} />}
-          {r?.intent && (
+          {!message.pending && r && <RouteBadge route={r.route} kind={r.response.kind} />}
+          {!message.pending && r?.intent && (
             <span className="rounded-md border border-zlaya-border bg-zlaya-panel2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
               intent: {r.intent.intent} · {(r.intent.confidence * 100).toFixed(0)}%
             </span>
           )}
-          {r?.retrieval && (
+          {!message.pending && r?.retrieval && (
             <span className="rounded-md border border-zlaya-border bg-zlaya-panel2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
               RAG: {(r.retrieval.confidence * 100).toFixed(0)}% · sim {(r.retrieval.topSimilarity * 100).toFixed(0)}%
             </span>
           )}
-          {r?.ageBand && (
+          {!message.pending && r?.ageBand && (
             <span className="rounded-md border border-zlaya-border bg-zlaya-panel2 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zlaya-mute">
               {r.ageBand.label}
             </span>
           )}
         </div>
 
-        {message.pending ? (
-          <div className="flex items-center gap-2 py-1 text-sm text-zlaya-mute">
-            <span className="inline-flex gap-1">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute" />
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute [animation-delay:120ms]" />
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute [animation-delay:240ms]" />
-            </span>
-            pensando…
-          </div>
-        ) : (
-          <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-zlaya-text">
-            {message.content}
-          </div>
-        )}
+        <div className="min-h-[1.5rem]">
+          {message.pending ? (
+            <div className="flex items-center gap-2 py-1 text-sm text-zlaya-mute">
+              <span className="inline-flex gap-1">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute [animation-delay:120ms]" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zlaya-mute [animation-delay:240ms]" />
+              </span>
+              pensando…
+            </div>
+          ) : (
+            <div className="whitespace-pre-wrap text-[14.5px] leading-relaxed text-zlaya-text">
+              {message.content}
+            </div>
+          )}
+        </div>
 
-        {allLessons.length > 0 && (
+        {!message.pending && allLessons.length > 0 && (
           <div className="mt-3 grid gap-1.5">
             {allLessons.map((l) => (
               <LessonCard key={l.id} lesson={l} />
@@ -83,7 +85,7 @@ export function MessageBubble({
           </div>
         )}
 
-        {r?.response.draftBlocked && (
+        {!message.pending && r?.response.draftBlocked && (
           <details className="mt-3 rounded-md border border-zlaya-danger/30 bg-zlaya-danger/5 px-3 py-2 text-xs text-zlaya-danger/90">
             <summary className="cursor-pointer font-medium">
               Rascunho bloqueado pelo guard pós-geração
@@ -92,7 +94,7 @@ export function MessageBubble({
           </details>
         )}
 
-        {r && onInspect && (
+        {!message.pending && r && onInspect && (
           <button
             onClick={() => onInspect(r)}
             className="mt-3 text-[11px] uppercase tracking-wider text-zlaya-mute transition hover:text-zlaya-text"
@@ -103,4 +105,15 @@ export function MessageBubble({
       </div>
     </div>
   );
+}
+
+function dedupeLessons(
+  lessons: { id: string; title: string; appPath: string; track: string }[],
+) {
+  const seen = new Set<string>();
+  return lessons.filter((lesson) => {
+    if (seen.has(lesson.id)) return false;
+    seen.add(lesson.id);
+    return true;
+  });
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChatResult } from '@/lib/api';
 
 export function InspectorDrawer({
@@ -9,9 +11,25 @@ export function InspectorDrawer({
   result: ChatResult | null;
   onClose: () => void;
 }) {
-  if (!result) return null;
-  return (
-    <div className="fixed inset-0 z-30 flex" onClick={onClose}>
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!result) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [result]);
+
+  if (!mounted || !result) return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex" onClick={onClose} role="presentation">
       <div className="flex-1 bg-black/50 backdrop-blur-sm" />
       <aside
         onClick={(e) => e.stopPropagation()}
@@ -103,7 +121,8 @@ export function InspectorDrawer({
           </pre>
         </Section>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
