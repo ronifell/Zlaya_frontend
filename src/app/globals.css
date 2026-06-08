@@ -36,6 +36,7 @@ body {
 
 .bg-zlaya-gradient {
   background:
+    radial-gradient(900px 500px at 15% 0%, rgba(167, 139, 250, 0.16) 0%, rgba(247, 243, 254, 0) 55%),
     radial-gradient(1200px 600px at 90% 110%, rgba(167, 139, 250, 0.18) 0%, rgba(247, 243, 254, 0) 60%),
     radial-gradient(900px 500px at 10% -10%, rgba(124, 92, 255, 0.10) 0%, rgba(247, 243, 254, 0) 55%),
     linear-gradient(180deg, rgb(var(--zlaya-bg)) 0%, rgb(var(--zlaya-panel2)) 100%);

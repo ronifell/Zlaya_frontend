@@ -11,12 +11,15 @@ import { InspectorDrawer } from '@/components/InspectorDrawer';
 import { DreamScene } from '@/components/DreamScene';
 import { ZlayaLogo } from '@/components/ZlayaLogo';
 import {
+  BabyIcon,
   ChatIcon,
   ChevronRightIcon,
-  HelpIcon,
   LightbulbIcon,
+  LockIcon,
   LogoutIcon,
   MenuIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
   UserIcon,
   XIcon,
 } from '@/components/Icon';
@@ -140,7 +143,7 @@ export default function ChatPage() {
   return (
     <>
       {/* ─── Root shell ─────────────────────────────────────────────────────── */}
-      <main className="relative h-[100dvh] w-screen overflow-hidden bg-zlaya-gradient text-zlaya-text md:grid md:grid-cols-[300px_1fr]">
+      <main className="relative h-[100dvh] w-screen overflow-hidden text-zlaya-text md:grid md:grid-cols-[300px_minmax(0,1fr)]">
 
         {/* Mobile backdrop — tapping it closes the sidebar */}
         {sidebarOpen && (
@@ -154,8 +157,8 @@ export default function ChatPage() {
         {/* ─── Left sidebar ───────────────────────────────────────────────── */}
         <aside
           className={[
-            'fixed inset-y-0 left-0 z-40 flex w-[285px] flex-col gap-4 overflow-y-auto border-r border-zlaya-border bg-zlaya-panel/95 p-4 shadow-xl backdrop-blur transition-transform duration-300',
-            'md:relative md:z-auto md:flex md:h-full md:w-auto md:translate-x-0 md:overflow-y-auto md:shadow-none md:backdrop-blur-none md:transition-none',
+            'fixed inset-y-0 left-0 z-40 flex w-[285px] flex-col gap-4 overflow-y-auto border-r border-zlaya-border bg-zlaya-gradient p-4 shadow-xl backdrop-blur transition-transform duration-300',
+            'md:relative md:z-auto md:flex md:h-full md:w-auto md:translate-x-0 md:overflow-y-auto md:bg-zlaya-panel/95 md:shadow-none md:backdrop-blur-none md:transition-none',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full',
           ].join(' ')}
         >
@@ -269,25 +272,27 @@ export default function ChatPage() {
         </aside>
 
         {/* ─── Conversation column ─────────────────────────────────────────── */}
-        <section className="flex h-[100dvh] flex-col overflow-hidden bg-zlaya-bg md:h-full">
+        <section className="relative flex h-[100dvh] min-h-0 w-full min-w-0 flex-col overflow-hidden md:h-full">
 
           {/* Top bar */}
-          <header className="z-10 flex shrink-0 items-center justify-between border-b border-zlaya-border bg-zlaya-panel/80 px-4 py-3 backdrop-blur sm:px-6">
+          <header className="relative z-20 flex shrink-0 items-center justify-between border-b border-zlaya-border/60 bg-white/95 px-4 pb-2 pt-3 backdrop-blur-sm sm:px-6 sm:pb-3 sm:pt-4">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               {/* Hamburger — visible only on mobile */}
               <button
                 type="button"
                 aria-label="Abrir menu"
                 onClick={() => setSidebarOpen(true)}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-zlaya-border bg-zlaya-panel text-zlaya-mute transition hover:text-zlaya-text md:hidden"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/70 bg-white/90 text-zlaya-text shadow-soft transition hover:bg-white md:hidden"
               >
-                <MenuIcon size={16} />
+                <MenuIcon size={17} />
               </button>
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-zlaya-accent text-white shadow-soft">
-                <ChatIcon size={16} />
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zlaya-accent text-white shadow-soft">
+                <ChatIcon size={17} />
               </span>
               <div className="min-w-0 leading-tight">
-                <h1 className="truncate text-sm font-semibold text-zlaya-text">Conversa com a Zlaya</h1>
+                <h1 className="truncate text-[15px] font-bold text-zlaya-text sm:text-base">
+                  Conversa com a Zlaya
+                </h1>
                 <p className="hidden truncate text-[11px] text-zlaya-mute sm:block">
                   Sua consultora · Caminho do sono do seu bebê com carinho
                 </p>
@@ -295,33 +300,38 @@ export default function ChatPage() {
             </div>
             <Link
               href="/admin/audit"
-              className="ml-2 flex shrink-0 items-center gap-1.5 rounded-full border border-zlaya-border bg-zlaya-panel px-3 py-1.5 text-[12px] font-medium text-zlaya-mute transition hover:border-zlaya-accent/40 hover:text-zlaya-accent"
+              aria-label="Configurações e ajuda"
+              className="ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/70 bg-white/90 text-zlaya-text shadow-soft transition hover:bg-white"
             >
-              <HelpIcon size={14} />
-              <span className="hidden sm:inline">Ajuda</span>
+              <SettingsIcon size={17} />
             </Link>
           </header>
 
-          {/* Decorative scenery */}
-          <DreamScene className="pointer-events-none absolute bottom-20 right-6 z-0 hidden h-[180px] w-[300px] opacity-90 lg:block" />
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+            <DreamScene />
 
-          {/* Conversation scroller */}
-          <div ref={scrollerRef} className="relative z-[1] flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
-            {isEmpty ? (
-              <EmptyState />
-            ) : (
-              <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3">
-                {messages.map((m) => (
-                  <MessageBubble key={m.id} message={m} onInspect={setInspect} />
-                ))}
+            {/* Conversation scroller */}
+            <div ref={scrollerRef} className="relative z-[1] flex-1 overflow-x-hidden overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
+              {isEmpty ? (
+                <EmptyState />
+              ) : (
+                <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-3">
+                  {messages.map((m) => (
+                    <MessageBubble key={m.id} message={m} onInspect={setInspect} />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Composer */}
+            <div className="relative z-10 shrink-0 px-4 pb-4 pt-2 sm:px-6 sm:pb-5">
+              <div className="mx-auto max-w-3xl">
+                <ChatComposer
+                  onSend={handleSend}
+                  disabled={pending}
+                  ageBandLabel={resolvedBand?.label || null}
+                />
               </div>
-            )}
-          </div>
-
-          {/* Composer */}
-          <div className="relative z-10 shrink-0 border-t border-zlaya-border bg-zlaya-panel/80 px-4 py-3 backdrop-blur sm:px-6 sm:py-4">
-            <div className="mx-auto max-w-3xl">
-              <ChatComposer onSend={handleSend} disabled={pending} />
             </div>
           </div>
         </section>
@@ -333,30 +343,51 @@ export default function ChatPage() {
 }
 
 function EmptyState() {
+  const features = [
+    { icon: ShieldCheckIcon, label: 'Conteúdo autorizado' },
+    { icon: BabyIcon, label: 'Respeita a faixa etária do bebê' },
+    { icon: LockIcon, label: 'Seguro e privado' },
+  ];
+
   return (
-    <div className="flex min-h-full items-center justify-center py-6">
-      <div className="relative w-full max-w-lg rounded-3xl border border-zlaya-border bg-zlaya-panel/85 p-6 text-center shadow-soft backdrop-blur sm:p-8">
-        <div className="absolute -left-2 top-6 text-zlaya-accent2/60">
+    <div className="flex min-h-full items-center justify-center py-2 sm:py-6">
+      <div className="relative w-full max-w-lg overflow-hidden rounded-[1.75rem] border border-white/70 bg-white/95 p-6 text-center shadow-soft backdrop-blur-sm sm:p-8">
+        <div className="absolute -left-1 top-8 text-zlaya-accent2/50">
           <Spark />
         </div>
-        <div className="absolute right-4 top-3 text-zlaya-accent/60">
+        <div className="absolute right-5 top-4 text-zlaya-accent/50">
           <Spark size={10} />
         </div>
-        <div className="absolute right-10 top-14 text-zlaya-accent2/60">
+        <div className="absolute right-12 top-16 text-zlaya-accent2/45">
           <Spark size={8} />
         </div>
 
-        <div className="mx-auto mb-4 grid h-16 w-16 place-items-center sm:h-20 sm:w-20">
-          <ZlayaLogo size={64} priority className="sm:!h-[80px] sm:!w-[80px]" />
+        <div className="mx-auto mb-5 grid h-[5.5rem] w-[5.5rem] place-items-center rounded-full border-4 border-zlaya-panel2 bg-zlaya-panel2/80 p-1 shadow-soft sm:h-24 sm:w-24">
+          <ZlayaLogo size={72} priority className="!h-[4.5rem] !w-[4.5rem] sm:!h-[5rem] sm:!w-[5rem]" />
         </div>
-        <h2 className="text-base font-bold text-zlaya-accent sm:text-lg">
+        <h2 className="text-lg font-bold leading-snug text-zlaya-accent sm:text-xl">
           Como posso ajudar você e seu bebê hoje?
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-[13px] leading-relaxed text-zlaya-mute sm:text-[13.5px]">
+        <p className="mx-auto mt-3 max-w-md text-[13px] leading-relaxed text-zlaya-mute sm:text-[13.5px]">
           Converse com a Zlaya sobre sono, rotina, sinais e desenvolvimento do seu bebê.
           A Zlaya usa o Método Eliana Dias e responde com base em conhecimento autorizado,
           respeitando a faixa etária e o caminho personalizado do seu bebê.
         </p>
+
+        <div className="mt-6 rounded-2xl border border-zlaya-border/70 bg-zlaya-panel2/70 px-3 py-4 sm:px-4">
+          <div className="grid grid-cols-3 divide-x divide-zlaya-border/80">
+            {features.map(({ icon: Icon, label }) => (
+              <div key={label} className="flex flex-col items-center gap-2 px-1 sm:px-2">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-zlaya-accent shadow-soft">
+                  <Icon size={16} />
+                </span>
+                <span className="text-[10px] font-medium leading-tight text-zlaya-mute sm:text-[11px]">
+                  {label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

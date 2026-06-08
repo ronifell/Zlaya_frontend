@@ -43,7 +43,7 @@ export function MessageBubble({
       <div className="mt-1 hidden shrink-0 sm:block">
         <ZlayaMascot size={32} />
       </div>
-      <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl rounded-bl-md border border-zlaya-border bg-zlaya-panel p-3 shadow-soft sm:max-w-[88%]">
+      <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl rounded-bl-md border border-white/70 bg-white/95 p-3 shadow-soft backdrop-blur-sm sm:max-w-[88%]">
         <div className="mb-2 flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-bold uppercase tracking-wider text-zlaya-accent">Zlaya</span>
           {!message.pending && r && <RouteBadge route={r.route} kind={r.response.kind} />}

@@ -6,11 +6,13 @@ import { LockIcon, SendIcon } from './Icon';
 type Props = {
   disabled?: boolean;
   onSend: (text: string) => void;
+  ageBandLabel?: string | null;
 };
 
-export function ChatComposer({ onSend, disabled }: Props) {
+export function ChatComposer({ onSend, disabled, ageBandLabel }: Props) {
   const [text, setText] = useState('');
   const ref = useRef<HTMLTextAreaElement | null>(null);
+  const bandLabel = ageBandLabel || 'RN (0–28 dias)';
 
   function submit() {
     const t = text.trim();
@@ -21,7 +23,7 @@ export function ChatComposer({ onSend, disabled }: Props) {
   }
 
   return (
-    <div className="rounded-2xl border border-zlaya-border bg-zlaya-panel px-3 py-2.5 shadow-soft transition focus-within:border-zlaya-accent/50 focus-within:ring-4 focus-within:ring-zlaya-accent/15">
+    <div className="rounded-[1.35rem] border border-zlaya-border/80 bg-zlaya-panel p-2.5 shadow-soft transition focus-within:border-zlaya-accent/40 focus-within:shadow-ring sm:p-4">
       <textarea
         ref={ref}
         rows={2}
@@ -35,24 +37,20 @@ export function ChatComposer({ onSend, disabled }: Props) {
           }
         }}
         placeholder="Descreva o que está acontecendo com o bebê…"
-        className="block w-full resize-none rounded-md bg-transparent px-1 py-1 text-sm text-zlaya-text placeholder:text-zlaya-mute focus:outline-none"
+        className="block min-h-[3.25rem] w-full resize-none rounded-xl bg-transparent px-1 py-0.5 text-[15px] leading-snug text-zlaya-text placeholder:text-zlaya-mute/80 focus:outline-none sm:min-h-[5rem] sm:py-1 sm:leading-relaxed"
       />
-      <div className="flex items-center justify-between gap-2 pt-1">
+      <div className="mt-1.5 flex items-end justify-between gap-3 border-t border-zlaya-border/60 pt-2.5 sm:mt-2 sm:pt-3">
         <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-zlaya-mute">
-          <LockIcon size={12} className="shrink-0 text-zlaya-mute" />
-          {/* Full disclaimer on sm+, short version on mobile */}
-          <span className="hidden truncate sm:inline">
-            A Zlaya responde com base restrita no Método Eliana Dias · Faixa: RN (0–28 dias)
-          </span>
-          <span className="truncate sm:hidden">Método Eliana Dias · RN (0–28 dias)</span>
+          <LockIcon size={13} className="shrink-0 text-zlaya-mute" />
+          <span className="truncate">Método Eliana Dias · {bandLabel}</span>
         </span>
         <button
           onClick={submit}
           disabled={disabled || !text.trim()}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-zlaya-accent px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow-soft transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-zlaya-accent px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-soft transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <SendIcon size={13} />
-          <span className="hidden xs:inline sm:inline">Enviar</span>
+          <SendIcon size={14} />
+          Enviar
         </button>
       </div>
     </div>
