@@ -24,7 +24,7 @@ import {
   XIcon,
 } from '@/components/Icon';
 
-const PILOT_NAMESPACE = 'RN';
+const PILOT_NAMESPACES = new Set(['RN', '30_60']);
 const STORAGE_KEY = 'zlaya:profile:v1';
 
 const SUGGESTIONS = [
@@ -137,7 +137,7 @@ export default function ChatPage() {
     }
   }
 
-  const pilotActive = resolvedBand?.id === PILOT_NAMESPACE;
+  const pilotActive = resolvedBand ? PILOT_NAMESPACES.has(resolvedBand.id) : false;
   const isEmpty = messages.length === 0;
 
   return (
@@ -182,7 +182,7 @@ export default function ChatPage() {
               <div className="leading-tight">
                 <div className="text-base font-bold text-zlaya-text">Zlaya</div>
                 <div className="text-[10px] font-medium uppercase tracking-wider text-zlaya-mute">
-                  Filo · RN · 0 a 28 dias
+                  Filo · RN · 30–60 dias
                 </div>
               </div>
             </div>
