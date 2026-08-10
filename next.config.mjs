@@ -1,14 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  async rewrites() {
-    return [
-      {
-        source: '/api/zlaya/:path*',
-        destination: `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'}/api/:path*`,
-      },
-    ];
-  },
+  // API proxy lives in src/app/api/zlaya/[...path]/route.ts
+  // (rewrites were producing relative /api/* destinations and 404s when env was empty).
 };
 
 export default nextConfig;
